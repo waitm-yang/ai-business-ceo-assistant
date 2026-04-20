@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Business CEO Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .timeline-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #e1e5e9;
+        }
+        
+        .timeline-item h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .recommendations {
+            background: #e8f4f8;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .recommendations h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .recommendations ul {
+            list-style-position: inside;
+        }
+        
+        .recommendations li {
+            margin-bottom: 5px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AI Business CEO Assistant</h1>
+            <p>专业商业分析和AI管理助手工具</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2>📊 商业分析</h2>
+                <form id="analysisForm">
+                    <div class="form-group">
+                        <label for="projectName">项目名称</label>
+                        <input type="text" id="projectName" name="projectName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="industry">行业类型</label>
+                        <select id="industry" name="industry" required>
+                            <option value="">请选择行业</option>
+                            <option value="餐饮">餐饮</option>
+                            <option value="教育">教育</option>
+                            <option value="技术服务">技术服务</option>
+                            <option value="零售">零售</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">项目描述</label>
+                        <textarea id="description" name="description" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="targetMarket">目标市场</label>
+                        <input type="text" id="targetMarket" name="targetMarket" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="revenueStreams">收入来源（逗号分隔）</label>
+                        <input type="text" id="revenueStreams" name="revenueStreams" placeholder="例如：平台佣金,广告收入,数据服务">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teamSize">团队规模</label>
+                        <input type="number" id="teamSize" name="teamSize" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="availableFunds">可用资金（元）</label>
+                        <input type="number" id="availableFunds" name="availableFunds" min="0" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">🔍 开始分析</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2>📋 商业计划生成</h2>
+                <form id="planForm">
+                    <div class="form-group">
+                        <label for="planProjectName">项目名称</label>
+                        <input type="text" id="planProjectName" name="planProjectName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="planIndustry">行业类型</label>
+                        <select id="planIndustry" name="planIndustry" required>
+                            <option value="">请选择行业</option>
+                            <option value="餐饮">餐饮</option>
+                            <option value="教育">教育</option>
+                            <option value="技术服务">技术服务</option>
+                            <option value="零售">零售</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="planDescription">项目描述</label>
+                        <textarea id="planDescription" name="planDescription" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="planTemplate">计划模板</label>
+                        <select id="planTemplate" name="planTemplate" required>
+                            <option value="lean-canvas">精益画布</option>
+                            <option value="traditional">传统商业计划</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn">📄 生成计划</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在分析中，请稍候...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <h3>📊 分析结果</h3>
+            <div class="score" id="feasibilityScore">0/100</div>
+            <div class="result-item">
+                <strong>风险等级：</strong> <span id="riskLevel"></span>
+            </div>
+            <div class="result-item">
+                <strong>市场机会：</strong> <span id="marketOpportunity"></span>
+            </div>
+            <div class="result-item">
+                <strong>竞争优势：</strong> <span id="competitiveAdvantage"></span>
+            </div>
+            
+            <div class="timeline">
+                <h4>📅 时间规划</h4>
+                <div id="timeline"></div>
+            </div>
+            
+            <div class="recommendations">
+                <h4>💡 核心建议</h4>
+                <ul id="recommendations"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('analysisForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // 转换收入为数组
+            if (data.revenueStreams) {
+                data.revenue_streams = data.revenueStreams.split(',').map(s => s.trim());
+            }
+            
+            // 显示加载状态
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResult(result.data);
+                } else {
+                    alert('分析失败：' + result.error);
+                }
+            } catch (error) {
+                alert('网络错误：' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        });
+        
+        document.getElementById('planForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // 转换收入为数组
+            if (data.revenueStreams) {
+                data.revenue_streams = data.revenueStreams.split(',').map(s => s.trim());
+            }
+            
+            // 显示加载状态
+            document.getElementById('loading').classList.add('show');
+            
+            try {
+                const response = await fetch('/generate_plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ...data,
+                        template: data.planTemplate
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('商业计划生成成功！\n文件名：' + result.filename + '\n请查看下载的文档。');
+                    console.log('商业计划：', result.plan);
+                } else {
+                    alert('生成失败：' + result.error);
+                }
+            } catch (error) {
+                alert('网络错误：' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        });
+        
+        function displayResult(data) {
+            document.getElementById('feasibilityScore').textContent = data.feasibility_score + '/100';
+            document.getElementById('riskLevel').textContent = data.risk_level;
+            document.getElementById('marketOpportunity').textContent = data.market_opportunity;
+            document.getElementById('competitiveAdvantage').textContent = data.competitive_advantage;
+            
+            // 显示时间规划
+            const timelineHtml = Object.entries(data.timeline).map(([phase, duration]) => 
+                `<div class="timeline-item">
+                    <h4>${phase}</h4>
+                    <p>${duration}</p>
+                </div>`
+            ).join('');
+            document.getElementById('timeline').innerHTML = timelineHtml;
+            
+            // 显示建议
+            const recommendationsHtml = data.recommendations.map((rec, index) => 
+                `<li>${index + 1}. ${rec}</li>`
+            ).join('');
+            document.getElementById('recommendations').innerHTML = recommendationsHtml;
+            
+            // 显示结果
+            document.getElementById('result').classList.add('show');
+        }
+    </script>
+</body>
+</html>
